@@ -1,4 +1,38 @@
+<div align="center">
+  <img src="docs/assets/amesnet_hero.png" width="960"/>
+</div>
+
+<br>
+
+<div align="center">
+  <a href="https://modelmedicines.com/amesnet"><img src="docs/assets/qm9_banner.png" width="940"/></a>
+</div>
+
+<br>
+
+<div align="center">
+  <img src="docs/assets/amesnet_table.png" width="940"/>
+</div>
+
 # TCL-Ames
+
+## Introduction
+
+AmesNet is a task-conditioned deep learning model for Ames mutagenicity prediction. On held-out,
+out-of-domain chemistry it reaches **0.72 sensitivity and 0.81 balanced accuracy** — the highest of any
+model evaluated on this test set, including the FDA's DeepAmes, with non-overlapping 95% confidence
+intervals against nearly all comparators on both metrics.
+
+The Ames test is not one experiment. It is a battery across bacterial strains, each sensitive to a
+different class of DNA damage, run with and without the S9 liver fraction. A compound can be
+mutagenic in TA98 and silent in TA100, or mutagenic only once metabolized. Every prior model
+collapses that into a single call. AmesNet uses a dual-branch design — one branch encodes the
+molecule, the other encodes the assay context — and learns a separate decision boundary per
+context.
+
+To show the conditioning is what drives the gain, we injected the channel into ChemProp and GROVER.
+TCL-ChemProp improved from 0.54 to 0.64 sensitivity and from 0.74 to 0.78 balanced accuracy, and
+AmesNet still beat every encoder-swap variant.
 
 Code and data for the paper:
 
@@ -6,7 +40,45 @@ Code and data for the paper:
 >
 > Tyler Umansky, Virgil Woods, Sean M. Russell, Daniel Haders
 >
-> ACS CRT 2026. DOI: [10.1021/acs.chemrestox.6c00082](https://doi.org/10.1021/acs.chemrestox.6c00082)
+> ACS CRT 2026. DOI: [10.1021/acs.chemrestox.6c00082](https://doi.org/10.1021/acs.chemrestox.6c00082) · selected for the journal cover
+>
+> Preprint: [bioRxiv 2025.03.20.644379](https://www.biorxiv.org/content/10.1101/2025.03.20.644379)
+
+## Results
+
+<div align="center">
+  <img src="docs/assets/amesnet_benchmark.png" width="880"/>
+  <br>
+  <em>Out-of-domain sensitivity and balanced accuracy, Lui test set (n = 4,208).</em>
+</div>
+
+Sensitivity improvement ranges from 4% over the FDA's DeepAmes to 80% over a random-forest
+baseline, with non-overlapping 95% confidence intervals against nearly all comparators on both metrics.
+
+## QM9, screened free for non-commercial academic use
+
+<div align="center">
+  <img src="docs/assets/qm9_stats.png" width="820"/>
+</div>
+
+> [!NOTE]
+> **New since publication.** The QM9 screen came after the paper and was not part of the peer-reviewed study.
+
+Model Medicines screened the full QM9 benchmark set with AmesNet, scoring every compound under all
+sixteen strain and S9 conditions. The results are free to download and free to use for non-commercial
+academic research.
+
+| | |
+|---|---|
+| Compounds | **129,408** |
+| Predictions | **2,070,528** |
+| Positive under all 16 conditions | **3,264** |
+
+**[Download →](https://modelmedicines.com/amesnet)**
+
+Model predictions, not measured assay outcomes. QM9 sits well outside the training distribution,
+which makes it an honest stress test and a ready-made comparison set for anyone benchmarking another
+model.
 
 ## Model Availability
 
@@ -63,3 +135,53 @@ These files are hosted on Hugging Face:
 The Hugging Face repository mirrors the same directory structure as this repo. To use the pretrained weights, download them and place them in the corresponding directories.
 
 **Included in this repo:** STL RF per-strain `.joblib` models (`STL_RF/models/`, 53–72 MB each) and DeepAmes model weights (`Saved_DeepAmes_Model_Weights/`).
+
+## Installation
+
+```bash
+git clone https://github.com/Model-Medicines/TCL-Ames
+cd TCL-Ames
+```
+
+Dependencies are per model, not repository-wide. Install the requirements for the model you intend
+to run:
+
+```bash
+pip install -r STL_RF/requirements.txt
+```
+
+Requirements files ship with `STL_RF/`, `STL_uMTL_gMTL_MLP/`, `STL_ChemProp/ChemProp/` and
+`TCL_ChemProp/ChemProp/`.
+
+## Reproducing the benchmark
+
+```bash
+python "Ames Bootstrap Analysis/composite_weighted_bootstrap_analysis.py"
+```
+
+Sample-size-weighted, task-averaged metrics with bootstrap 95% CIs, from the prediction CSVs in
+`Ames Bootstrap Analysis/Raw_Prediction_Data/`.
+
+## Cite
+
+```bibtex
+@article{umansky2026amesnet,
+  title   = {AmesNet: A Task-Conditioned Deep Learning Model with Enhanced
+             Sensitivity and Generalization in Ames Mutagenicity Prediction},
+  author  = {Umansky, Tyler J. and Woods, Virgil A. and Russell, Sean M.
+             and Haders, Daniel J.},
+  journal = {Chemical Research in Toxicology},
+  volume  = {39},
+  number  = {10},
+  pages   = {1946--1956},
+  year    = {2026},
+  doi     = {10.1021/acs.chemrestox.6c00082}
+}
+```
+
+<div align="center">
+  <br>
+  AmesNet is built on <strong>GALILEO</strong>, the platform behind Model Medicines' own pipeline.
+  <br>
+  <a href="https://modelmedicines.com">modelmedicines.com</a>
+</div>
